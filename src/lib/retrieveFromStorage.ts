@@ -94,7 +94,7 @@ export async function retrieveSettingsFromStorage(
         );
 
       for (const [option, value] of Object.entries(DEFAULT_SETTINGS)) {
-        if (settings[option]) continue; // * this may be an issue later on if we WANT falsy values as viable values
+        if (settings[option] != null) continue;
         settings[option] = value;
       }
 

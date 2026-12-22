@@ -62,6 +62,9 @@
   "resetKB": {
     "message": "Reset Keybinds"
   },
+  "togglePlayPause": {
+    "message": "Play / Pause"
+  },
   "seekBackward": {
     "message": "Seek Backward"
   },
@@ -151,5 +154,8 @@
   },
   "fullScreenDoubleClick": {
     "message": "Double click to toggle full screen"
+  },
+  "disableLooping": {
+    "message": "Disable looping by default"
   }
 }

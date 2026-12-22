@@ -1,5 +1,10 @@
 import { tryToggleFullscreen } from "./HandleFullscreen";
-import { goToNextShort, goToPreviousShort, restartShort } from "./VideoState";
+import {
+  goToNextShort,
+  goToPreviousShort,
+  restartShort,
+  togglePlayPause,
+} from "./VideoState";
 import { VOLUME_INCREMENT_AMOUNT } from "./declarations";
 import {
   BooleanDictionary,
@@ -10,6 +15,32 @@ import {
 import { getCaptionsButton, getVideo } from "./getters";
 import { getVolume, setVolume } from "./Volume";
 
+const NON_TEXT_INPUT_TYPES = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+
+function isEditableElement(element: Element | null): boolean {
+  if (!element) return false;
+  if (
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLSelectElement
+  )
+    return true;
+  if (element instanceof HTMLInputElement)
+    return !NON_TEXT_INPUT_TYPES.has((element.type || "text").toLowerCase());
+
+  return element instanceof HTMLElement && element.isContentEditable;
+}
+
 export function handleKeyEvent(
   e: KeyboardEvent,
   features: BooleanDictionary,
@@ -18,17 +49,14 @@ export function handleKeyEvent(
   options: PolyDictionary,
   state: StateObject,
 ) {
-  if (
-    [...document.querySelectorAll("input")].includes(
-      document.activeElement as HTMLInputElement,
-    ) ||
-    [...document.querySelectorAll("#contenteditable-root")].includes(
-      document.activeElement as HTMLElement,
-    )
-  )
-    return; // Avoids using keys while the user interacts with any input, like search and comment.
+  if (window.location.toString().indexOf("youtube.com/shorts/") < 0) return;
+
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (isEditableElement(document.activeElement)) return; // Avoids using keys while the user interacts with any text input, like search and comment.
 
   if (features !== null && !features["keybinds"]) return;
+  if (!keybinds) return;
 
   const ytShorts = getVideo();
   if (!ytShorts) return;
@@ -43,11 +71,19 @@ export function handleKeyEvent(
   if (!command) return;
 
   switch (command) {
+    case "togglePlayPause":
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) togglePlayPause(state);
+      break;
+
     case "seekBackward":
+      state.endedId = null;
       ytShorts.currentTime -= options.seekAmount as number;
       break;
 
     case "seekForward":
+      state.endedId = null;
       ytShorts.currentTime += options.seekAmount as number;
       break;
 
@@ -87,12 +123,14 @@ export function handleKeyEvent(
 
     case "previousFrame":
       if (ytShorts.paused) {
+        state.endedId = null;
         ytShorts.currentTime -= 0.04;
       }
       break;
 
     case "nextFrame":
       if (ytShorts.paused) {
+        state.endedId = null;
         ytShorts.currentTime += 0.04;
       }
       break;
@@ -106,7 +144,7 @@ export function handleKeyEvent(
       break;
 
     case "restartShort":
-      restartShort();
+      restartShort(state);
       break;
   }
 

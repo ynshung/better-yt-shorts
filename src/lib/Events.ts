@@ -1,4 +1,5 @@
 import { tryToggleFullscreen } from "./HandleFullscreen";
+import { attachLoopHandlers } from "./Looping";
 import { PolyDictionary } from "./definitions";
 import { getVideo } from "./getters";
 
@@ -9,9 +10,12 @@ import { getVideo } from "./getters";
  * Note that duplicate event listeners are ignored, so need need to check
  */
 export function injectEvents(options: PolyDictionary) {
-  const player: HTMLElement | null = getVideo();
+  const player = getVideo();
+  if (player === null) return;
 
   // double click the player to enter fullscreen mode
-  if (player !== null && options["fullScreenDoubleClick"])
+  if (options?.["fullScreenDoubleClick"])
     player.addEventListener("dblclick", tryToggleFullscreen);
+
+  attachLoopHandlers(player);
 }

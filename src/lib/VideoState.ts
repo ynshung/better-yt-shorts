@@ -1,4 +1,10 @@
-import { getBackButton, getNextButton, getVideo } from "./getters";
+import { StateObject } from "./definitions";
+import {
+  getBackButton,
+  getNextButton,
+  getPlayPauseButton,
+  getVideo,
+} from "./getters";
 
 export function isVideoPlaying() {
   const ytShorts = getVideo();
@@ -11,7 +17,9 @@ export function hasVideoEnded() {
   const ytShorts = getVideo();
   if (ytShorts === null) return false;
 
-  return ytShorts.currentTime >= ytShorts.duration - 0.25;
+  return (
+    ytShorts.duration > 0 && ytShorts.currentTime >= ytShorts.duration - 0.25
+  );
 }
 
 export function skipShort() {
@@ -25,9 +33,32 @@ export function goToPreviousShort() {
   getBackButton()?.click();
 }
 
-export function restartShort() {
+export function restartShort(state: StateObject) {
   const ytShorts = getVideo();
   if (ytShorts === null) return false;
 
+  state.endedId = null;
   ytShorts.currentTime = 0;
+}
+
+export function togglePlayPause(state: StateObject) {
+  const ytShorts = getVideo();
+  if (ytShorts === null) return;
+
+  state.endedId = null;
+
+  if (ytShorts.paused && (ytShorts.ended || hasVideoEnded())) {
+    ytShorts.currentTime = 0;
+    ytShorts.play().catch(() => {});
+    return;
+  }
+
+  const playPauseButton = getPlayPauseButton();
+  if (playPauseButton) {
+    playPauseButton.click();
+    return;
+  }
+
+  if (ytShorts.paused) ytShorts.play().catch(() => {});
+  else ytShorts.pause();
 }

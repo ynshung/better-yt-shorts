@@ -12,6 +12,7 @@ import {
 export const VERSION = BROWSER.runtime.getManifest().version;
 
 export const DEFAULT_KEYBINDS: StringDictionary = {
+  togglePlayPause: "Space",
   seekBackward: "ArrowLeft",
   seekForward: "ArrowRight",
   decreaseSpeed: "KeyU",
@@ -30,6 +31,7 @@ export const DEFAULT_KEYBINDS: StringDictionary = {
 };
 
 export const KEYBINDS_ORDER: string[] = [
+  "togglePlayPause",
   "seekBackward",
   "seekForward",
   "decreaseSpeed",
@@ -54,11 +56,13 @@ export const DEFAULT_OPTIONS: PolyDictionary = {
   seekAmount: 5,
   defaultPlaybackRate: 1,
   fullScreenDoubleClick: true,
+  disableLooping: false,
 };
 
 export const OPTIONS_ORDER: string[] = [
   "defaultPlaybackRate",
   "fullScreenDoubleClick",
+  "disableLooping",
   "seekAmount",
   "skipEnabled",
   "skipThreshold",
@@ -91,6 +95,10 @@ export const OPTION_DICTIONARY: OptionsDictionary = {
     desc: local("fullScreenDoubleClick"),
     type: "checkbox",
   },
+  disableLooping: {
+    desc: local("disableLooping"),
+    type: "checkbox",
+  },
 };
 
 export function setOption(
@@ -119,9 +127,12 @@ export const storage = BROWSER.storage.local;
 
 export const DEFAULT_STATE: StateObject = {
   topId: 0,
+  currentId: null,
   playbackRate: 1,
   lastTime: -1,
   skippedId: null,
+  endedId: null,
+  endedAt: 0,
 };
 
 export const DEFAULT_SETTINGS: PolyDictionary = {
@@ -230,7 +241,6 @@ export const EXCLUDED_KEY_BINDS = [
   "NumpadEnter",
   "Escape",
   "Tab",
-  "Space",
   "PageUp",
   "PageDown",
   "ArrowUp",

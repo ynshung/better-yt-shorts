@@ -51,6 +51,14 @@ export function getCaptionsButton(): HTMLButtonElement | null {
   return document.querySelector("ytm-closed-captioning-button > button");
 }
 
+export function getPlayPauseButton(): HTMLButtonElement | null {
+  return document.querySelector("#play-pause-button-shape > button");
+}
+
+export function getShortsPlayer(): HTMLElement | null {
+  return document.getElementById("shorts-player");
+}
+
 export function getPlaybackElement() {
   const id = getCurrentId();
   return document.getElementById(`ytPlayback${id}`);

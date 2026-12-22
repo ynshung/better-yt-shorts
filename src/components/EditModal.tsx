@@ -154,7 +154,10 @@ export default function EditModal({
       open={isModalOpen}
       style={{ display: isModalOpen ? "flex" : "none" }}
       ref={modalRef}
-      onKeyDown={(e) => setPressedKey(e.code)}
+      onKeyDown={(e) => {
+        if (e.code === "Space") e.preventDefault();
+        setPressedKey(e.code);
+      }}
     >
       <div className="--modal-content">
         <span className="--modal-header">

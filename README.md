@@ -40,6 +40,7 @@ Control your YouTube shorts just like a normal YouTube video! Features include s
 
 ## Features
 
+- **Play / Pause** with Space bar
 - **Seeking** 5 seconds backward and forward with arrow keys (adjustable time)
 - Mini **timestamp** and speed above the like button (can be scrolled on!)
 - **Fullscreen** support with double click (native: F key)
@@ -56,6 +57,7 @@ Extra features:
 - Start short from beginning with J
 - Go to the next or previous frame with . and , while paused
 - Set default playback rate when first opening shorts
+- Disable looping shorts by default (stop at the end when Autoplay is off)
 - Auto skip shorts with likes below a custom threshold (e.g. 500 likes)
 
 ### Screenshots
@@ -66,6 +68,7 @@ Extra features:
 
 | Action              | Shortcut   |
 | ------------------- | ---------- |
+| Play / Pause        | Space      |
 | Seek Backward (+5s) | ArrowLeft  |
 | Seek Forward (-5s)  | ArrowRight |
 | Decrease Speed      | KeyU       |

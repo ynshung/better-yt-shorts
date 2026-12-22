@@ -1,4 +1,5 @@
 import { createAutoplaySwitch } from "./Autoplay";
+import { refreshVideoLoop } from "./Looping";
 import { setPlaybackRate } from "./PlaybackRate";
 import { CYCLABLE_PLAYBACK_RATES, INJECTION_MARKER } from "./declarations";
 import { BooleanDictionary, PolyDictionary, StateObject } from "./definitions";
@@ -116,7 +117,7 @@ export function populateActionElement(
     actionElement.insertBefore(betterYTContainer, actionElement.children[0]);
   }
 
-  createAutoplaySwitch(settings, features["autoplay"]);
+  createAutoplaySwitch(settings, features["autoplay"], refreshVideoLoop);
 
   if (features["playbackRate"]) {
     ytShorts.playbackRate = state.playbackRate as number;
@@ -125,6 +126,9 @@ export function populateActionElement(
   setPlaybackRate(state);
 
   ytButton.addEventListener("click", () => {
+    const innerButton = ytButton.querySelector("button") ?? ytButton;
+    innerButton.blur();
+
     const index = CYCLABLE_PLAYBACK_RATES.indexOf(ytShorts.playbackRate);
 
     // cycle through defined rates

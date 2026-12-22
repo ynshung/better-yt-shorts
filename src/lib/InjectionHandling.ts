@@ -1,4 +1,5 @@
 import { populateActionElement, syncButtonVariants } from "./ActionElement";
+import { syncAutoplaySwitch } from "./Autoplay";
 import { INJECTION_MARKER } from "./declarations";
 import { BooleanDictionary, PolyDictionary, StateObject } from "./definitions";
 import { getActionElement, getCurrentId } from "./getters";
@@ -13,9 +14,13 @@ export function injectItems(
   const id = getCurrentId();
   if (id === null) return;
 
-  if (!checkForInjectionMarker(getActionElement()))
+  if (!checkForInjectionMarker(getActionElement())) {
     populateActionElement(state, settings, features);
-  else syncButtonVariants();
+    return;
+  }
+
+  syncButtonVariants();
+  syncAutoplaySwitch(settings);
 }
 
 /**

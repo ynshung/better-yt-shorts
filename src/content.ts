@@ -78,8 +78,10 @@ BROWSER.runtime.onMessage.addListener((req) => {
   resetIntervals();
 });
 
-document.addEventListener("keydown", (e) =>
-  handleKeyEvent(e, features, keybinds, settings, options, state),
+document.addEventListener(
+  "keydown",
+  (e) => handleKeyEvent(e, features, keybinds, settings, options, state),
+  true,
 );
 
 let main_interval = setInterval(main, 100);

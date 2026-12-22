@@ -25,6 +25,7 @@ export function handleAutoplay(
 export function createAutoplaySwitch(
   settings: PolyDictionary,
   enabled: boolean,
+  onAutoplayChange?: () => void,
 ) {
   if (!enabled) return;
 
@@ -54,8 +55,23 @@ export function createAutoplaySwitch(
   document
     .getElementById(`autoplay-checkbox${getCurrentId()}`)
     ?.addEventListener("change", (e: Event) => {
-      settings.autoplay = (e.target as HTMLInputElement).checked;
+      const target = e.target as HTMLInputElement;
+      settings.autoplay = target.checked;
+      target.blur();
 
       saveSettingsToStorage(settings);
+      onAutoplayChange?.();
     });
+}
+
+export function syncAutoplaySwitch(settings: PolyDictionary) {
+  if (!settings) return;
+  const id = getCurrentId();
+  if (id === null) return;
+
+  const checked = Boolean(settings.autoplay);
+  const checkbox = document.getElementById(
+    `autoplay-checkbox${id}`,
+  ) as HTMLInputElement | null;
+  if (checkbox && checkbox.checked !== checked) checkbox.checked = checked;
 }
