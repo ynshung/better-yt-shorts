@@ -1,0 +1,58 @@
+name: Release Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify tag matches manifest version
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          MANIFEST_VER="$(node -p "require('./manifest.json').version")"
+          if [ "$TAG_VER" != "$MANIFEST_VER" ]; then
+            echo "Tag ($TAG_VER) != manifest.json ($MANIFEST_VER)" >&2
+            exit 1
+          fi
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and zip Chrome extension
+        run: |
+          pnpm build
+          (cd dist && zip -r "../bys-chrome-${GITHUB_REF_NAME}.zip" .)
+
+      - name: Build and zip Firefox extension
+        run: |
+          node scripts/firefox-build-manifest.js --skip-build
+          (cd dist && zip -r "../bys-firefox-${GITHUB_REF_NAME}.zip" .)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "bys-chrome-${GITHUB_REF_NAME}.zip" \
+            "bys-firefox-${GITHUB_REF_NAME}.zip" \
+            --generate-notes
