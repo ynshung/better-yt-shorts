@@ -7,7 +7,6 @@ import Separator from "./Separator";
 import PageIndicatorContainer from "./PageIndicatorContainer";
 import {
   BooleanDictionary,
-  ChangedObjectStateEnum,
   PolyDictionary,
   PopupPageNameEnum,
   StringDictionary,
@@ -17,7 +16,6 @@ import {
   retrieveKeybindsFromStorage,
   retrieveOptionsFromStorage,
 } from "../lib/retrieveFromStorage";
-import { pingChanges } from "../lib/chromeEmitters";
 import {
   DEFAULT_FEATURES,
   DEFAULT_KEYBINDS,
@@ -45,14 +43,9 @@ function Popup() {
   const currentPageProps = { currentPage, setCurrentPage };
 
   useEffect(() => {
-    // retrieve settings
     retrieveOptionsFromStorage(setOptionsState);
     retrieveKeybindsFromStorage(setKeybindsState);
     retrieveFeaturesFromStorage(setFeaturesState);
-
-    pingChanges(ChangedObjectStateEnum.KEYBINDS, keybindsState as object);
-    pingChanges(ChangedObjectStateEnum.OPTIONS, optionsState as object);
-    pingChanges(ChangedObjectStateEnum.FEATURES, featuresState as object);
   }, []);
 
   function getCurrentPageContent() {
