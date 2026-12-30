@@ -26,28 +26,28 @@
     "message": "<無効>"
   },
   "notSupportKeyCombo": {
-    "message": "このキーは設定できません。"
+    "message": "このキーは設定できません"
   },
   "keyCanBeUsed": {
-    "message": "\"$1\" は設定可能です。"
+    "message": "\"$1\" は設定可能です"
   },
   "keyCannotBeUsed": {
-    "message": "\"$1\" は設定できません。"
+    "message": "\"$1\" は設定できません"
   },
   "keyAlreadyInUse": {
-    "message": "\"$1\" は既に使用されています。"
+    "message": "\"$1\" は既に使用されています"
   },
   "disableKeybind": {
-    "message": "\"$1\" は無効に設定されます。"
+    "message": "\"$1\" は無効に設定されます"
   },
   "editBinding": {
     "message": "以下のショートカットを設定しています..."
   },
   "keybindDisabled": {
-    "message": "現在キーは設定されていません。"
+    "message": "現在キーは設定されていません"
   },
   "currentKeybind": {
-    "message": "現在のキーは $1 です。"
+    "message": "現在のキーは $1 です"
   },
   "confirm": {
     "message": "確認"
@@ -59,10 +59,10 @@
     "message": "リセット"
   },
   "seekBackward": {
-    "message": "巻き戻し"
+    "message": "早戻し"
   },
   "seekForward": {
-    "message": "先送り"
+    "message": "早送り"
   },
   "decreaseSpeed": {
     "message": "再生速度を上げる"
@@ -89,7 +89,7 @@
     "message": "前フレーム"
   },
   "restartShort": {
-    "message": "初めから再生"
+    "message": "最初から再生"
   },
   "nextShort": {
     "message": "次のショート"
@@ -110,7 +110,10 @@
     "message": "上項の閾値"
   },
   "seekAmountTitle": {
-    "message": "巻き戻し、先送りの秒数"
+    "message": "早戻し、早送りの秒数"
+  },
+  "defaultPlaybackRate": {
+    "message": "デフォルトの再生速度"
   },
   "toggleFeatures": {
     "message": "機能"
@@ -141,5 +144,8 @@
   },
   "toggleFullScreen": {
     "message": "全画面切り替え"
+  },
+  "fullScreenDoubleClick": {
+    "message": "ダブルクリックして全画面にする"
   }
 }
