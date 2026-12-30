@@ -2,11 +2,20 @@ name: Release Extension
 
 on:
   push:
+    branches:
+      - master
+    paths:
+      - manifest.json
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-extension
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -15,44 +24,84 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Verify tag matches manifest version
+      - name: Determine version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG_VER="${GITHUB_REF_NAME#v}"
           MANIFEST_VER="$(node -p "require('./manifest.json').version")"
-          if [ "$TAG_VER" != "$MANIFEST_VER" ]; then
-            echo "Tag ($TAG_VER) != manifest.json ($MANIFEST_VER)" >&2
-            exit 1
+          TAG="v${MANIFEST_VER}"
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            TAG_VER="${TAG#v}"
+            if [ "$TAG_VER" != "$MANIFEST_VER" ]; then
+              echo "Tag ($TAG) != manifest.json ($MANIFEST_VER)" >&2
+              exit 1
+            fi
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create tag if missing
+        if: steps.release.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists."
+          else
+            git tag "${TAG}"
+            git push origin "refs/tags/${TAG}"
           fi
 
       - name: Install pnpm
+        if: steps.release.outputs.skip != 'true'
         uses: pnpm/action-setup@v6
         with:
           version: 10
 
       - name: Use Node.js 24.x
+        if: steps.release.outputs.skip != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
           cache: "pnpm"
 
       - name: Install dependencies
+        if: steps.release.outputs.skip != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Build and zip Chrome extension
+        if: steps.release.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
           pnpm build
-          (cd dist && zip -r "../bys-chrome-${GITHUB_REF_NAME}.zip" .)
+          (cd dist && zip -r "../bys-chrome-${TAG}.zip" .)
 
       - name: Build and zip Firefox extension
+        if: steps.release.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
           node scripts/firefox-build-manifest.js --skip-build
-          (cd dist && zip -r "../bys-firefox-${GITHUB_REF_NAME}.zip" .)
+          (cd dist && zip -r "../bys-firefox-${TAG}.zip" .)
 
       - name: Create GitHub Release
+        if: steps.release.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "bys-chrome-${GITHUB_REF_NAME}.zip" \
-            "bys-firefox-${GITHUB_REF_NAME}.zip" \
+          gh release create "$TAG" \
+            "bys-chrome-${TAG}.zip" \
+            "bys-firefox-${TAG}.zip" \
             --generate-notes
